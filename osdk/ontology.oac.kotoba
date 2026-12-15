@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-numbering
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.clouditonaminumbering.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-numbering")
+  (:iri-base "https://itonami.cloud/ns/cloud-itonami-numbering#")
+
+  (class :cloud-itonami-numbering/NumberInventory
+    (:extends [:kotoba/Resource])
+    (:implements [:cloud-itonami-numbering/DomainGovernedArtifact])
+    (:primary-key :cloud-itonami-numbering/entityId)
+    (:required [:cloud-itonami-numbering/entityId :cloud-itonami-numbering/telnyxNumber :cloud-itonami-numbering/countryCode :cloud-itonami-numbering/areaCode :cloud-itonami-numbering/numberType :cloud-itonami-numbering/availableAt])
+    (:invariant "A number inventory record must exist before any consent or order can reference it.")
+    (:meaning "discovered-resource"))
+
+  (class :cloud-itonami-numbering/PasskeyConsent
+    (:extends [:kotoba/Resource])
+    (:implements [:cloud-itonami-numbering/DomainGovernedArtifact])
+    (:primary-key :cloud-itonami-numbering/entityId)
+    (:required [:cloud-itonami-numbering/entityId :cloud-itonami-numbering/ownerSubjectId :cloud-itonami-numbering/consentStatus :cloud-itonami-numbering/consentTimestamp :cloud-itonami-numbering/passkeyFingerprint])
+    (:invariant "Consent status must be granted before an operator approval can be created for the same inventory record.")
+    (:meaning "authorization-gate"))
+
+  (class :cloud-itonami-numbering/OperatorApproval
+    (:extends [:kotoba/Resource])
+    (:implements [:cloud-itonami-numbering/DomainGovernedArtifact])
+    (:primary-key :cloud-itonami-numbering/entityId)
+    (:required [:cloud-itonami-numbering/entityId :cloud-itonami-numbering/operatorId :cloud-itonami-numbering/decision :cloud-itonami-numbering/decidedAt :cloud-itonami-numbering/proposalRef])
+    (:invariant "An operator approval can only be created when a matching Passkey consent is in granted status.")
+    (:meaning "decision-gate"))
+
+  (class :cloud-itonami-numbering/NumberOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:cloud-itonami-numbering/DomainGovernedArtifact])
+    (:primary-key :cloud-itonami-numbering/entityId)
+    (:required [:cloud-itonami-numbering/entityId :cloud-itonami-numbering/telnyxOrderId :cloud-itonami-numbering/orderStatus :cloud-itonami-numbering/orderedAt :cloud-itonami-numbering/completedAt])
+    (:invariant "An order cannot transition to processing without a corresponding approved operator approval.")
+    (:meaning "provisioning-record"))
+
+  (class :cloud-itonami-numbering/NumberAssignment
+    (:extends [:kotoba/Resource])
+    (:implements [:cloud-itonami-numbering/DomainGovernedArtifact])
+    (:primary-key :cloud-itonami-numbering/entityId)
+    (:required [:cloud-itonami-numbering/entityId :cloud-itonami-numbering/assigneeId :cloud-itonami-numbering/routeDid :cloud-itonami-numbering/routeTopic :cloud-itonami-numbering/assignedAt :cloud-itonami-numbering/isActive])
+    (:invariant "An assignment requires a completed order and the assignee must not exceed the governor policy limit.")
+    (:meaning "binding-record"))
+
+  (class :cloud-itonami-numbering/GovernorPolicy
+    (:extends [:kotoba/Resource])
+    (:implements [:cloud-itonami-numbering/DomainGovernedArtifact])
+    (:primary-key :cloud-itonami-numbering/entityId)
+    (:required [:cloud-itonami-numbering/entityId :cloud-itonami-numbering/policyName :cloud-itonami-numbering/maxNumbersPerAssignee :cloud-itonami-numbering/requireOperatorApproval])
+    (:invariant "All operator approvals and assignments must satisfy the active governor policy at creation time.")
+    (:meaning "constraint-authority"))
+
+  (relation :cloud-itonami-numbering/inventoryHasConsent
+    (:from :cloud-itonami-numbering/NumberInventory)
+    (:to :cloud-itonami-numbering/PasskeyConsent)
+    (:foreign-key :cloud-itonami-numbering/entityId))
+
+  (relation :cloud-itonami-numbering/consentTriggersApproval
+    (:from :cloud-itonami-numbering/PasskeyConsent)
+    (:to :cloud-itonami-numbering/OperatorApproval)
+    (:foreign-key :cloud-itonami-numbering/entityId))
+
+  (relation :cloud-itonami-numbering/approvalYieldsOrder
+    (:from :cloud-itonami-numbering/OperatorApproval)
+    (:to :cloud-itonami-numbering/NumberOrder)
+    (:foreign-key :cloud-itonami-numbering/entityId))
+
+  (relation :cloud-itonami-numbering/orderBecomesAssignment
+    (:from :cloud-itonami-numbering/NumberOrder)
+    (:to :cloud-itonami-numbering/NumberAssignment)
+    (:foreign-key :cloud-itonami-numbering/entityId))
+
+  (relation :cloud-itonami-numbering/policyGovernsApproval
+    (:from :cloud-itonami-numbering/GovernorPolicy)
+    (:to :cloud-itonami-numbering/OperatorApproval)
+    (:foreign-key :cloud-itonami-numbering/entityId))
+
+  (action :cloud-itonami-numbering/search-available-numbers
+    (:target :cloud-itonami-numbering/NumberInventory)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Query Telnyx API v2 for available phone numbers and create inventory records."))
+
+  (action :cloud-itonami-numbering/record-passkey-consent
+    (:target :cloud-itonami-numbering/PasskeyConsent)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a Passkey consent hand-off from cloud-itonami-app for a number assignment."))
+
+  (action :cloud-itonami-numbering/decide-operator-proposal
+    (:target :cloud-itonami-numbering/OperatorApproval)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "A named operator approves or rejects a pending number order proposal."))
+
+  (action :cloud-itonami-numbering/place-telnyx-order
+    (:target :cloud-itonami-numbering/NumberOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submit a number provisioning order to Telnyx after consent and approval gates pass."))
+
+  (action :cloud-itonami-numbering/assign-number-to-actor
+    (:target :cloud-itonami-numbering/NumberAssignment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Bind a completed number order to an agent or bot assignee with a route destination."))
+
+  (action :cloud-itonami-numbering/update-governor-policy
+    (:target :cloud-itonami-numbering/GovernorPolicy)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Modify constraints on number provisioning behavior managed by the governor."))
+
+)

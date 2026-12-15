@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-numberin-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiCloudItonamiNumbering",
+  "ontologySha256": "fa4d8f86094d5af169a3c610db0d87021325d98d8a68d3bdfe03c710ce7c43b7",
+  "ontologyMetadataSha256": "1a45cf27456c54f857b61c172a4424a0994a98bbc2239ed6da26f19bb6e3ad00",
+  "sdkTreeSha256": "a8d5568a27c76c146d142801d3752d3479149fb3e1061c4c8601a2e73a7739d8",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "be683e873edfe6137ed884b4c478b319d9ef1077f97d9120232ca04caf86bbd0"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "75285df3cf79d7b4ca6ac4a58d70555b1a77e519796b584e210656b3c7a21d92"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "a373cc1286bba0643cb3c940843e962141fc1ac5cb8816ee392fce6197300144"
+    },
+    {
+      "path": "sdk/ontology/actions/assignNumberToActor.ts",
+      "sha256": "b523b36f55bbe548f789165272feb46e03d2bf9e474bc44733c4f73975f5cfb5"
+    },
+    {
+      "path": "sdk/ontology/actions/decideOperatorProposal.ts",
+      "sha256": "5a8d4f9254bebf0d414951ef03b6596939484ffc565e6a635a41bd07242e87ee"
+    },
+    {
+      "path": "sdk/ontology/actions/placeTelnyxOrder.ts",
+      "sha256": "cb7b436bf66b212b03c9191f8478b7f42c57892b448c371874a04db20bf04571"
+    },
+    {
+      "path": "sdk/ontology/actions/recordPasskeyConsent.ts",
+      "sha256": "6502ea03db2ec140395f4bc86c577a7286eacc2de3806e81ff97e3fb6ff116bd"
+    },
+    {
+      "path": "sdk/ontology/actions/searchAvailableNumbers.ts",
+      "sha256": "9b90115d6bc6d89a8a8beb55952cff0d8a6462a4f481fcb72b73a941cac60bc9"
+    },
+    {
+      "path": "sdk/ontology/actions/updateGovernorPolicy.ts",
+      "sha256": "096a63d661f64d0ac06ace596bcd3f3ffded151fd1f5819f6c3ce0fd20f409bd"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "72b8968602f63d283a699b4890db04737399151eee936fc54031fff9420836fe"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "c38d140f4045e1a475df51ad3537e266c196323cbc8eab68c6c029ebdceca40b"
+    },
+    {
+      "path": "sdk/ontology/objects/GovernorPolicy.ts",
+      "sha256": "efafe43c08f953cbb811bfa99d753284cdc6f17c6ed31f9b47193134efdbe00a"
+    },
+    {
+      "path": "sdk/ontology/objects/NumberAssignment.ts",
+      "sha256": "c90bddebe19a3a512d77bd68eff870ae668704c71c4826b67a657054f92ca19e"
+    },
+    {
+      "path": "sdk/ontology/objects/NumberInventory.ts",
+      "sha256": "e2709ad04b0661820cf05cf5b5c6c0fc41898390fb49bccb9b909669bd25de2d"
+    },
+    {
+      "path": "sdk/ontology/objects/NumberOrder.ts",
+      "sha256": "3e91a8884a71bc0cd890d65eeae4f29f0f0134699c3fac38e49e2b0c69471cd5"
+    },
+    {
+      "path": "sdk/ontology/objects/OperatorApproval.ts",
+      "sha256": "e0d7d82cc1966954c2bc17bbe0493db537bdaeeadefbe5d2446c1dbbbd593bbc"
+    },
+    {
+      "path": "sdk/ontology/objects/PasskeyConsent.ts",
+      "sha256": "d33424c209e49d4d4425203bbb3fc1c0f61d708e02233876fb9fff8bb5eb7d2a"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
