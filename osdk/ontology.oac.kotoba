@@ -2,121 +2,95 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.clouditonaminumbering.ontology
+(ontology cloud.itonami.numbering.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :confirmed)
+  (:as-of "2026-12-17")
   (:authority "cloud-itonami/app-itonami-cloud-itonami-numbering")
-  (:iri-base "https://itonami.cloud/ns/cloud-itonami-numbering#")
+  (:iri-base "https://itonami.cloud/ns/numbering#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :cloud-itonami-numbering/NumberInventory
+  (class :numbering/NumberingSchemeEntry
     (:extends [:kotoba/Resource])
-    (:implements [:cloud-itonami-numbering/DomainGovernedArtifact])
-    (:primary-key :cloud-itonami-numbering/entityId)
-    (:required [:cloud-itonami-numbering/entityId :cloud-itonami-numbering/telnyxNumber :cloud-itonami-numbering/countryCode :cloud-itonami-numbering/areaCode :cloud-itonami-numbering/numberType :cloud-itonami-numbering/availableAt])
-    (:invariant "A number inventory record must exist before any consent or order can reference it.")
-    (:meaning "discovered-resource"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :numbering/schemeEntryId)
+    (:required [:numbering/schemeEntryId :numbering/schemeCode :numbering/canonicalParentScheme :numbering/codebookDigest :numbering/revisionLabel])
+    (:invariant "Confirmed deterministically from official codebook + itonami/ontology/oac-keisan-shushu.kotoba.")
+    (:meaning "Canonical scheme entry implementing oac.ContentAddressedArtifact (NUMBERING)"))
 
-  (class :cloud-itonami-numbering/PasskeyConsent
+  (class :numbering/NumberingConceptNode
     (:extends [:kotoba/Resource])
-    (:implements [:cloud-itonami-numbering/DomainGovernedArtifact])
-    (:primary-key :cloud-itonami-numbering/entityId)
-    (:required [:cloud-itonami-numbering/entityId :cloud-itonami-numbering/ownerSubjectId :cloud-itonami-numbering/consentStatus :cloud-itonami-numbering/consentTimestamp :cloud-itonami-numbering/passkeyFingerprint])
-    (:invariant "Consent status must be granted before an operator approval can be created for the same inventory record.")
-    (:meaning "authorization-gate"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :numbering/conceptNodeId)
+    (:required [:numbering/conceptNodeId :numbering/classificationCode :numbering/canonicalLabel :numbering/hierarchyDepth :numbering/parentConceptCode :numbering/schemeEntryId])
+    (:invariant "Every concept node binds to a schemeEntryId and official classificationCode.")
+    (:meaning "Individual node in NUMBERING hierarchy"))
 
-  (class :cloud-itonami-numbering/OperatorApproval
+  (class :numbering/NumberingCrosswalkEdge
     (:extends [:kotoba/Resource])
-    (:implements [:cloud-itonami-numbering/DomainGovernedArtifact])
-    (:primary-key :cloud-itonami-numbering/entityId)
-    (:required [:cloud-itonami-numbering/entityId :cloud-itonami-numbering/operatorId :cloud-itonami-numbering/decision :cloud-itonami-numbering/decidedAt :cloud-itonami-numbering/proposalRef])
-    (:invariant "An operator approval can only be created when a matching Passkey consent is in granted status.")
-    (:meaning "decision-gate"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :numbering/crosswalkEdgeId)
+    (:required [:numbering/crosswalkEdgeId :numbering/targetSchemeCode :numbering/targetConceptCode :numbering/mappingRelation :numbering/conceptNodeId])
+    (:invariant "Crosswalk edges carry non-empty targetSchemeCode and explicit mappingRelation.")
+    (:meaning "Cross-scheme semantic mapping edge for NUMBERING"))
 
-  (class :cloud-itonami-numbering/NumberOrder
+  (class :numbering/NumberingReceipt
     (:extends [:kotoba/Resource])
-    (:implements [:cloud-itonami-numbering/DomainGovernedArtifact])
-    (:primary-key :cloud-itonami-numbering/entityId)
-    (:required [:cloud-itonami-numbering/entityId :cloud-itonami-numbering/telnyxOrderId :cloud-itonami-numbering/orderStatus :cloud-itonami-numbering/orderedAt :cloud-itonami-numbering/completedAt])
-    (:invariant "An order cannot transition to processing without a corresponding approved operator approval.")
-    (:meaning "provisioning-record"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :numbering/receiptId)
+    (:required [:numbering/receiptId :numbering/rootCid :numbering/storageBackend :numbering/verifiedAt :numbering/schemeEntryId])
+    (:invariant "r2Used=false; every receipt records a valid CIDv1 rootCid.")
+    (:meaning "Content-addressed Backblaze B2 persistence receipt for NUMBERING"))
 
-  (class :cloud-itonami-numbering/NumberAssignment
-    (:extends [:kotoba/Resource])
-    (:implements [:cloud-itonami-numbering/DomainGovernedArtifact])
-    (:primary-key :cloud-itonami-numbering/entityId)
-    (:required [:cloud-itonami-numbering/entityId :cloud-itonami-numbering/assigneeId :cloud-itonami-numbering/routeDid :cloud-itonami-numbering/routeTopic :cloud-itonami-numbering/assignedAt :cloud-itonami-numbering/isActive])
-    (:invariant "An assignment requires a completed order and the assignee must not exceed the governor policy limit.")
-    (:meaning "binding-record"))
+  (relation :numbering/schemeToConceptNodes
+    (:from :numbering/NumberingSchemeEntry)
+    (:to :numbering/NumberingConceptNode)
+    (:foreign-key :numbering/schemeEntryId))
 
-  (class :cloud-itonami-numbering/GovernorPolicy
-    (:extends [:kotoba/Resource])
-    (:implements [:cloud-itonami-numbering/DomainGovernedArtifact])
-    (:primary-key :cloud-itonami-numbering/entityId)
-    (:required [:cloud-itonami-numbering/entityId :cloud-itonami-numbering/policyName :cloud-itonami-numbering/maxNumbersPerAssignee :cloud-itonami-numbering/requireOperatorApproval])
-    (:invariant "All operator approvals and assignments must satisfy the active governor policy at creation time.")
-    (:meaning "constraint-authority"))
+  (relation :numbering/conceptToCrosswalkEdges
+    (:from :numbering/NumberingConceptNode)
+    (:to :numbering/NumberingCrosswalkEdge)
+    (:foreign-key :numbering/conceptNodeId))
 
-  (relation :cloud-itonami-numbering/inventoryHasConsent
-    (:from :cloud-itonami-numbering/NumberInventory)
-    (:to :cloud-itonami-numbering/PasskeyConsent)
-    (:foreign-key :cloud-itonami-numbering/entityId))
+  (relation :numbering/schemeToReceipts
+    (:from :numbering/NumberingSchemeEntry)
+    (:to :numbering/NumberingReceipt)
+    (:foreign-key :numbering/schemeEntryId))
 
-  (relation :cloud-itonami-numbering/consentTriggersApproval
-    (:from :cloud-itonami-numbering/PasskeyConsent)
-    (:to :cloud-itonami-numbering/OperatorApproval)
-    (:foreign-key :cloud-itonami-numbering/entityId))
+  (cross-relation :numbering/numberingToRepositoryAnchor
+    (:from :numbering/NumberingSchemeEntry)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :numbering/repositoryAnchorId))
 
-  (relation :cloud-itonami-numbering/approvalYieldsOrder
-    (:from :cloud-itonami-numbering/OperatorApproval)
-    (:to :cloud-itonami-numbering/NumberOrder)
-    (:foreign-key :cloud-itonami-numbering/entityId))
+  (cross-relation :numbering/numberingToCanonicalParent
+    (:from :numbering/NumberingSchemeEntry)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/BunruiTaikeiScheme)
+    (:foreign-key :numbering/canonicalTargetId))
 
-  (relation :cloud-itonami-numbering/orderBecomesAssignment
-    (:from :cloud-itonami-numbering/NumberOrder)
-    (:to :cloud-itonami-numbering/NumberAssignment)
-    (:foreign-key :cloud-itonami-numbering/entityId))
-
-  (relation :cloud-itonami-numbering/policyGovernsApproval
-    (:from :cloud-itonami-numbering/GovernorPolicy)
-    (:to :cloud-itonami-numbering/OperatorApproval)
-    (:foreign-key :cloud-itonami-numbering/entityId))
-
-  (action :cloud-itonami-numbering/search-available-numbers
-    (:target :cloud-itonami-numbering/NumberInventory)
+  (action :numbering/confirm-taxonomy-scheme
+    (:target :numbering/NumberingSchemeEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Query Telnyx API v2 for available phone numbers and create inventory records."))
+    (:meaning "Confirm NUMBERING scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run."))
 
-  (action :cloud-itonami-numbering/record-passkey-consent
-    (:target :cloud-itonami-numbering/PasskeyConsent)
+  (action :numbering/register-concept-node
+    (:target :numbering/NumberingConceptNode)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Record a Passkey consent hand-off from cloud-itonami-app for a number assignment."))
+    (:meaning "Deterministically register a NUMBERING concept node from the official codebook."))
 
-  (action :cloud-itonami-numbering/decide-operator-proposal
-    (:target :cloud-itonami-numbering/OperatorApproval)
+  (action :numbering/record-crosswalk-edge
+    (:target :numbering/NumberingCrosswalkEdge)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "A named operator approves or rejects a pending number order proposal."))
-
-  (action :cloud-itonami-numbering/place-telnyx-order
-    (:target :cloud-itonami-numbering/NumberOrder)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Submit a number provisioning order to Telnyx after consent and approval gates pass."))
-
-  (action :cloud-itonami-numbering/assign-number-to-actor
-    (:target :cloud-itonami-numbering/NumberAssignment)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Bind a completed number order to an agent or bot assignee with a route destination."))
-
-  (action :cloud-itonami-numbering/update-governor-policy
-    (:target :cloud-itonami-numbering/GovernorPolicy)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Modify constraints on number provisioning behavior managed by the governor."))
+    (:meaning "Record a verified crosswalk edge from NUMBERING."))
 
 )

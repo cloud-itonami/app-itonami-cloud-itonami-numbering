@@ -1,6 +1,6 @@
-export { GovernorPolicy } from './objects/GovernorPolicy.js';
-export { NumberAssignment } from './objects/NumberAssignment.js';
-export { NumberInventory } from './objects/NumberInventory.js';
-export { NumberOrder } from './objects/NumberOrder.js';
-export { OperatorApproval } from './objects/OperatorApproval.js';
-export { PasskeyConsent } from './objects/PasskeyConsent.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { NumberingConceptNode } from './objects/NumberingConceptNode.js';
+export { NumberingCrosswalkEdge } from './objects/NumberingCrosswalkEdge.js';
+export { NumberingReceipt } from './objects/NumberingReceipt.js';
+export { NumberingSchemeEntry } from './objects/NumberingSchemeEntry.js';
+export { BunruiTaikeiScheme } from './objects/BunruiTaikeiScheme.js';
