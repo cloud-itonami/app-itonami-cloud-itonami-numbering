@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-cloud-itonami-numbering
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.numbering.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-numbering")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 6249)
+    (:md/sha256 "634ae010c6ecff2534944413ef7617a8403c81e1cdc9b665a6cdd86f4e4ec7cb"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "SECURITY.md")
+    (:md/role :doc)
+    (:md/bytes 436)
+    (:md/sha256 "162abb0ae604fb0ebd7fc958c259b24b4527f5f717407bbbaf86923d45280eee"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/adr/0001-agent-bot-numbering-service.md")
+    (:md/role :adr)
+    (:md/bytes 1718)
+    (:md/sha256 "76df15d2b03e73f823cf5f343d9079da4893ef075e3399a99664725c1e531bf2"))
+
+)
